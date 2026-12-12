@@ -283,3 +283,65 @@ WHERE c.IsActive = 1
       )
 ORDER BY c.Price DESC, c.Code ASC;
 
+-- Task 16
+
+SELECT
+    c.Code AS Code,
+    c.Title AS Course,
+    CAST(c.CreditHours AS INT) AS CreditHours,
+    CAST(c.Price AS DECIMAL(10, 2)) AS Price
+FROM academic.Courses AS c
+WHERE c.IsActive = 1
+  AND c.CreditHours IN
+      (
+          SELECT TOP (2) c2.CreditHours
+          FROM academic.Courses AS c2
+          WHERE c2.IsActive = 1
+          GROUP BY c2.CreditHours
+          ORDER BY c2.CreditHours DESC
+      )
+ORDER BY c.CreditHours DESC, c.Price DESC, c.Code ASC;
+
+-- Task 17
+
+SELECT
+    c.Code AS Code,
+    c.Title AS Course,
+    CAST(c.CreditHours AS INT) AS CreditHours,
+    CAST(c.Price AS DECIMAL(10, 2)) AS Price
+FROM academic.Courses AS c
+WHERE c.IsActive = 1
+  AND c.Price =
+      (
+          SELECT MAX(c2.Price)
+          FROM academic.Courses AS c2
+          WHERE c2.IsActive = 1
+            AND c2.Price <
+                (
+                    SELECT MAX(c3.Price)
+                    FROM academic.Courses AS c3
+                    WHERE c3.IsActive = 1
+                )
+      )
+ORDER BY c.CreditHours DESC, c.Title ASC, c.Code ASC;
+
+-- Task 18
+
+SELECT
+    UPPER(d.Name) AS Department,
+    c.Code AS Code,
+    c.Title AS Course,
+    CAST(c.Price AS DECIMAL(10, 2)) AS Price
+FROM academic.Courses AS c
+INNER JOIN academic.Departments AS d
+    ON d.Id = c.DepartmentId
+WHERE c.IsActive = 1
+  AND c.Price =
+      (
+          SELECT MAX(c2.Price)
+          FROM academic.Courses AS c2
+          WHERE c2.IsActive = 1
+            AND c2.DepartmentId = c.DepartmentId
+      )
+ORDER BY d.Name ASC, c.Title ASC, c.Code ASC;
+
