@@ -107,3 +107,22 @@ WHERE c.IsActive = 1
 ORDER BY t.StartDate DESC, Section ASC;
 
 
+
+-- Task 08
+
+SELECT
+    s.StudentNumber AS StudentNo,
+    CONCAT(u.FirstName, N' ', u.LastName) AS FullName,
+    sec.SectionCode AS Section,
+    e.EnrolledAtUtc AS EnrolledAtUtc,
+    CAST(e.FinalScore AS DECIMAL(10, 2)) AS FinalScore,
+    COALESCE(e.FinalGrade, N'Pending') AS Grade
+FROM delivery.Enrollments AS e
+INNER JOIN [identity].StudentProfiles AS s
+    ON s.Id = e.StudentId
+INNER JOIN [identity].Users AS u
+    ON u.Id = s.UserId
+INNER JOIN delivery.Sections AS sec
+    ON sec.Id = e.SectionId
+ORDER BY e.FinalScore DESC, s.StudentNumber ASC;
+
