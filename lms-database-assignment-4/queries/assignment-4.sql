@@ -222,3 +222,64 @@ HAVING COUNT(e.Id) >= 20
 ORDER BY OccupancyPercent DESC, sec.SectionCode ASC;
 
 
+-- Task 13
+
+SELECT
+    c.Code AS Code,
+    c.Title AS Course,
+    COUNT(e.FinalScore) AS Graded,
+    CAST(MAX(e.FinalScore) AS DECIMAL(10, 2)) AS Highest,
+    CAST(MIN(e.FinalScore) AS DECIMAL(10, 2)) AS Lowest,
+    CAST(AVG(e.FinalScore) AS DECIMAL(10, 2)) AS Average,
+    SUM(CASE WHEN e.FinalScore >= c.PassingScore THEN 1 ELSE 0 END) AS Passed,
+    SUM(CASE WHEN e.FinalScore <  c.PassingScore THEN 1 ELSE 0 END) AS Failed
+FROM academic.Courses AS c
+INNER JOIN delivery.Sections AS sec
+    ON sec.CourseId = c.Id
+INNER JOIN delivery.Enrollments AS e
+    ON e.SectionId = sec.Id
+WHERE c.IsActive = 1
+  AND e.FinalScore IS NOT NULL
+GROUP BY c.Id, c.Code, c.Title, c.PassingScore
+HAVING COUNT(e.FinalScore) >= 10
+   AND AVG(e.FinalScore) >= 85
+ORDER BY AVG(e.FinalScore) DESC, c.Code ASC;
+
+-- Task 14
+
+SELECT
+    YEAR(e.EnrolledAtUtc) AS [Year],
+    MONTH(e.EnrolledAtUtc) AS MonthNumber,
+    FORMAT(e.EnrolledAtUtc, 'MMMM', 'en-US') AS [Month],
+    COUNT(*) AS Enrollments,
+    COUNT(DISTINCT e.StudentId) AS Students,
+    COUNT(DISTINCT sec.CourseId) AS Courses
+FROM delivery.Enrollments AS e
+INNER JOIN delivery.Sections AS sec
+    ON sec.Id = e.SectionId
+WHERE e.EnrolledAtUtc >= DATEFROMPARTS(YEAR(SYSUTCDATETIME()), 1, 1)
+  AND e.EnrolledAtUtc <  DATEADD(YEAR, 1, DATEFROMPARTS(YEAR(SYSUTCDATETIME()), 1, 1))
+GROUP BY
+    YEAR(e.EnrolledAtUtc),
+    MONTH(e.EnrolledAtUtc),
+    FORMAT(e.EnrolledAtUtc, 'MMMM', 'en-US')
+HAVING COUNT(*) >= 20
+ORDER BY [Year] ASC, MonthNumber ASC;
+
+
+-- Task 15
+
+SELECT
+    c.Code AS Code,
+    c.Title AS Course,
+    CAST(c.Price AS DECIMAL(10, 2)) AS Price
+FROM academic.Courses AS c
+WHERE c.IsActive = 1
+  AND c.Price >
+      (
+          SELECT AVG(c2.Price)
+          FROM academic.Courses AS c2
+          WHERE c2.IsActive = 1
+      )
+ORDER BY c.Price DESC, c.Code ASC;
+
