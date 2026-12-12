@@ -146,3 +146,54 @@ LEFT JOIN content.Lessons AS l
     ON l.ModuleId = m.Id
 ORDER BY c.Title ASC, m.SortOrder ASC, l.SortOrder ASC;
 
+-- Task 10
+
+SELECT
+    ip.EmployeeNumber AS EmployeeNo,
+    CONCAT(u.FirstName, N' ', u.LastName) AS Instructor,
+    ip.AcademicTitle AS Title,
+    c.Title AS Course,
+    sec.SectionCode AS Section,
+    DATEDIFF(MONTH, ip.HireDate, CAST(SYSUTCDATETIME() AS DATE)) AS MonthsOfService,
+    CASE
+        WHEN si.IsPrimary = 1 THEN N'Lead Instructor'
+        ELSE N'Supporting Instructor'
+    END AS Responsibility
+FROM [identity].InstructorProfiles AS ip
+INNER JOIN [identity].Users AS u
+    ON u.Id = ip.UserId
+INNER JOIN delivery.SectionInstructors AS si
+    ON si.InstructorId = ip.Id
+INNER JOIN delivery.Sections AS sec
+    ON sec.Id = si.SectionId
+INNER JOIN academic.Courses AS c
+    ON c.Id = sec.CourseId
+ORDER BY ip.HireDate ASC, Instructor ASC, c.Title ASC, sec.SectionCode ASC;
+
+-- Task 11
+-- Academic Results: each enrollment against its own course pass mark.
+-- No score yet = NULL difference and Pending, not Failed.
+SELECT
+    s.StudentNumber AS StudentNo,
+    CONCAT(u.FirstName, N' ', u.LastName) AS Name,
+    c.Code AS Code,
+    c.Title AS Course,
+    sec.SectionCode AS Section,
+    CAST(c.PassingScore AS DECIMAL(10, 2)) AS PassMark,
+    CAST(e.FinalScore AS DECIMAL(10, 2)) AS Score,
+    CAST(e.FinalScore - c.PassingScore AS DECIMAL(10, 2)) AS Difference,
+    CASE
+        WHEN e.FinalScore IS NULL THEN N'Pending'
+        WHEN e.FinalScore >= c.PassingScore THEN N'Passed'
+        ELSE N'Failed'
+    END AS Result
+FROM delivery.Enrollments AS e
+INNER JOIN [identity].StudentProfiles AS s
+    ON s.Id = e.StudentId
+INNER JOIN [identity].Users AS u
+    ON u.Id = s.UserId
+INNER JOIN delivery.Sections AS sec
+    ON sec.Id = e.SectionId
+INNER JOIN academic.Courses AS c
+    ON c.Id = sec.CourseId
+ORDER BY c.Title ASC, e.FinalScore DESC, s.StudentNumber ASC;
