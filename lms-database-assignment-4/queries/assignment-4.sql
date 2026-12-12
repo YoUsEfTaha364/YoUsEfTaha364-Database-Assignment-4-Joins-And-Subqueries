@@ -73,3 +73,20 @@ INNER JOIN [identity].StudentProfiles AS s
 WHERE i.PaidAmount < i.TotalAmount
 ORDER BY Remaining DESC, i.InvoiceNumber ASC;
 
+-- Task 06
+
+SELECT
+    i.InvoiceNumber AS Invoice,
+    CAST(i.TotalAmount AS DECIMAL(10, 2)) AS InvoiceTotal,
+    CAST(COALESCE(p.Amount, 0) AS DECIMAL(10, 2)) AS Payment,
+    p.PaidAtUtc AS PaidAtUtc,
+    CASE
+        WHEN p.Id IS NULL THEN N'No Qualifying Payment'
+        ELSE N'Payment Recorded'
+    END AS Status
+FROM finance.Invoices AS i
+LEFT JOIN finance.Payments AS p
+    ON p.InvoiceId = i.Id
+   AND p.Amount >= 500
+ORDER BY i.InvoiceNumber ASC, p.PaidAtUtc DESC;
+
