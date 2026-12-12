@@ -197,3 +197,28 @@ INNER JOIN delivery.Sections AS sec
 INNER JOIN academic.Courses AS c
     ON c.Id = sec.CourseId
 ORDER BY c.Title ASC, e.FinalScore DESC, s.StudentNumber ASC;
+
+
+
+-- Task 12
+SELECT
+    c.Title AS Course,
+    sec.SectionCode AS Section,
+    sec.Capacity AS Capacity,
+    COUNT(e.Id) AS SeatsTaken,
+    sec.Capacity - COUNT(e.Id) AS SeatsLeft,
+    CAST(COUNT(e.Id) * 100.0 / NULLIF(sec.Capacity, 0) AS DECIMAL(10, 2)) AS OccupancyPercent
+FROM delivery.Sections AS sec
+INNER JOIN academic.Courses AS c
+    ON c.Id = sec.CourseId
+INNER JOIN delivery.Enrollments AS e
+    ON e.SectionId = sec.Id
+INNER JOIN ref.EnrollmentStatuses AS st
+    ON st.Id = e.EnrollmentStatusId
+WHERE c.IsActive = 1
+  AND st.CountsTowardCapacity = 1
+GROUP BY c.Title, sec.Id, sec.SectionCode, sec.Capacity
+HAVING COUNT(e.Id) >= 20
+ORDER BY OccupancyPercent DESC, sec.SectionCode ASC;
+
+
