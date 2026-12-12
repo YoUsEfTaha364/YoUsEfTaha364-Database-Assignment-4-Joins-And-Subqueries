@@ -41,3 +41,20 @@ INNER JOIN [identity].Users AS u
     ON u.Id = s.UserId
 ORDER BY s.AdmissionDate DESC, s.StudentNumber ASC;
 
+-- Task 04
+
+SELECT
+    c.Code AS Code,
+    c.Title AS Course,
+    CAST(c.CreditHours AS INT) AS CreditHours,
+    CAST(c.Price AS DECIMAL(10, 2)) AS Price
+FROM academic.Courses AS c
+WHERE c.IsActive = 1
+  AND NOT EXISTS
+      (
+          SELECT 1
+          FROM content.CourseModules AS m
+          WHERE m.CourseId = c.Id
+      )
+ORDER BY c.CreditHours DESC, c.Title ASC;
+
